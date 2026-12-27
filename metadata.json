@@ -1,0 +1,6 @@
+{
+  "name": "Smart Locker Allocation System",
+  "description": "Enterprise smart locker allocation, booking, rental tracking, maintenance, and facility analytics platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
