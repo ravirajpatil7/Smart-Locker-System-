@@ -92,7 +92,7 @@ export function ManageLockersPage() {
     setModalOpen(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const numericPrice = Number(form.price);
     if (!form.locker_number.trim()) {
@@ -113,7 +113,7 @@ export function ManageLockersPage() {
     }
 
     const res = editingLocker
-      ? updateLocker(editingLocker.locker_id, {
+      ? await updateLocker(editingLocker.locker_id, {
           locker_number: form.locker_number,
           location: form.location,
           size: form.size,
@@ -121,7 +121,7 @@ export function ManageLockersPage() {
           status: form.status,
           description: form.description,
         })
-      : addLocker({
+      : await addLocker({
           locker_number: form.locker_number,
           location: form.location,
           size: form.size,
@@ -137,11 +137,8 @@ export function ManageLockersPage() {
     }
   };
 
-  const handleDelete = (locker: Locker) => {
-    const res = deleteLocker(locker.locker_id);
-    if (!res.ok) {
-      pushToast('error', res.message);
-    }
+  const handleDelete = async (locker: Locker) => {
+    await deleteLocker(locker.locker_id);
   };
 
   const handleQuickMaintenance = (locker: Locker) => {

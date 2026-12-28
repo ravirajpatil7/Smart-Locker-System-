@@ -294,8 +294,8 @@ export function MyActiveLockerPage({
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  const res = renewBooking(
+                onClick={async () => {
+                  const res = await renewBooking(
                     renewTarget.rental_id,
                     extraDays,
                     paymentMethod

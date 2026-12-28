@@ -51,7 +51,7 @@ export function ManageUsersPage() {
     });
   };
 
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editUserTarget) return;
     if (editForm.name.trim().length < 2) {
@@ -62,7 +62,7 @@ export function ManageUsersPage() {
       setEditError('Valid email required.');
       return;
     }
-    const res = updateUser(editUserTarget.user_id, editForm);
+    const res = await updateUser(editUserTarget.user_id, editForm);
     if (!res.ok) {
       setEditError(res.message);
     } else {

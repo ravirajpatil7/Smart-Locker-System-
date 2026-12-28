@@ -25,7 +25,7 @@ interface AdminDashboardHomeProps {
 }
 
 export function AdminDashboardHome({ onNavigate }: AdminDashboardHomeProps) {
-  const { db, approveBooking, pushToast } = useAppStore();
+  const { db, approveBooking } = useAppStore();
 
   const totalLockers = db.lockers.length;
   const availableLockers = db.lockers.filter(
@@ -659,9 +659,8 @@ export function AdminDashboardHome({ onNavigate }: AdminDashboardHomeProps) {
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={() => {
-                          const res = approveBooking(req.rental_id);
-                          if (!res.ok) pushToast('error', res.message);
+                        onClick={async () => {
+                          await approveBooking(req.rental_id);
                         }}
                         className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-md"
                       >

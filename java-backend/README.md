@@ -1,35 +1,67 @@
-# Smart Locker Allocation System — Java Spring Boot Backend
+# Smart Locker Allocation System — Java Spring Boot Backend (Google Cloud SQL)
 
-Complete **Java 17 / Spring Boot 3.3** REST API backend for the **Smart Locker Allocation System**, featuring role-based JWT authentication, BCrypt password hashing, date-overlap prevention, dynamic locker status synchronization, maintenance workflows, notifications, dashboard analytics, and **INR (`₹`)** rental pricing.
+Java 17 / Spring Boot 3.3.5 REST API backend connected to **Google Cloud SQL (MySQL 8.0)** using the **Cloud SQL Java Connector** (`com.google.cloud.sql:mysql-socket-factory-connector-j-8`).
 
-## Prerequisites
-- **Java 17** or newer
-- **Apache Maven 3.8+**
+This project runs **locally on Windows** while connecting securely over mTLS to your cloud-hosted MySQL 8.0 instance — no local MySQL Server and no `localhost:3306`.
 
-## Quick Start
-```bash
+## Architecture
+
+```
+React Frontend (http://localhost:5173)
+       |
+       v
+Java Spring Boot Backend (http://localhost:8080/api)
+       |  (Cloud SQL Java Connector / mTLS SocketFactory)
+       v
+Google Cloud SQL (MySQL 8.0) - database: smartlocker
+```
+
+## Required Environment Variables
+
+Copy `java-backend/.env.example` to `java-backend/.env` (gitignored) or set these in PowerShell:
+
+- `INSTANCE_CONNECTION_NAME` — `project-id:region:instance-id`
+- `DB_NAME` — `smartlocker`
+- `DB_USER` — your Cloud SQL MySQL username
+- `DB_PASSWORD` — your Cloud SQL MySQL password
+- `CLOUD_SQL_IP_TYPES` — `PUBLIC` (default for local dev), `PRIVATE`, or `PSC`
+- `APP_JWT_SECRET` — random secret >= 32 characters
+- `APP_CORS_ORIGINS` — `http://localhost:3000,http://localhost:5173`
+- `APP_SEED_ENABLED` — keep `false` so existing records are never touched
+
+### Google Cloud IAM / ADC Authentication (Required by Cloud SQL Java Connector)
+
+Either:
+- **Option 1 (Recommended):** Run `gcloud auth application-default login` once on your Windows machine.
+- **Option 2:** Set OS environment variable `GOOGLE_APPLICATION_CREDENTIALS` pointing to a service account JSON key with the **Cloud SQL Client** (`roles/cloudsql.client`) role.
+
+> `GOOGLE_APPLICATION_CREDENTIALS` must be set as an OS environment variable (not only inside `java-backend/.env`).
+
+## Safe Schema Import (Only If Tables Do Not Yet Exist)
+
+Use **`java-backend/cloud_sql_schema_safe.sql`** — it is strictly DDL-only (`CREATE DATABASE IF NOT EXISTS`, `CREATE TABLE IF NOT EXISTS`) with no `DROP`, `DELETE`, `INSERT`, or `UPDATE` statements for all 6 tables:
+
+1. `app_users`
+2. `lockers`
+3. `locker_rentals`
+4. `payments`
+5. `maintenance_records`
+6. `notifications`
+
+Hibernate is locked to `spring.jpa.hibernate.ddl-auto=none` and automatic seeding is disabled (`app.seed.enabled=false`).
+
+## Run Locally on Windows (PowerShell)
+
+```powershell
 cd java-backend
+# If `mvn` is not on your PATH, add Apache Maven (or IntelliJ's bundled Maven) to PATH first.
 mvn spring-boot:run
 ```
-The API starts on **`http://localhost:8080`**.
 
-- Health check: `GET http://localhost:8080/api/health`
-- H2 Console (local dev): `http://localhost:8080/h2-console`
-  - JDBC URL: `jdbc:h2:mem:smartlocker`
-  - Username: `sa` (empty password)
+## Health & Verification Endpoints
 
-## Demo Accounts (Seeded Automatically)
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| **Admin** | `admin@smartlocker.io` | `Admin@123` |
-| **User** | `aarav.sharma@campus.edu` | `User@123` |
-
-On startup, the backend seeds:
-- **1 Admin + 20 User** accounts (BCrypt-hashed passwords)
-- **100 Lockers** (`L001`–`L100`: 60 Available, 30 Occupied, 10 Maintenance)
-  - Small: `₹30/day`, Medium: `₹50/day`, Large: `₹80/day`, Extra Large: `₹120/day`
-- **30 Active Rentals** (including 3 overdue), **10 Pending Requests**, **18 Completed**, **3 Rejected**, **3 Cancelled**
-- Corresponding **INR Payment Records**, **Maintenance Tickets**, and **Notifications**
+- `GET http://localhost:8080/api/health` — API service health
+- `GET http://localhost:8080/api/health/db` — Cloud SQL `SELECT 1`, all 6 required tables, and row counts
 
 ## REST API Endpoints
 
@@ -37,6 +69,7 @@ On startup, the backend seeds:
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Service health check |
+| `GET` | `/api/health/db` | Google Cloud SQL connection + 6-table check |
 | `POST` | `/api/auth/login` | Login and receive Bearer JWT |
 | `POST` | `/api/auth/register` | Register a new `USER` account |
 | `GET` | `/api/auth/me` | Current authenticated user profile |
@@ -78,27 +111,3 @@ On startup, the backend seeds:
 | `POST` | `/api/admin/maintenance/{id}/complete` | Complete repair & sync locker status |
 | `GET` | `/api/admin/payments` | List all INR payment transactions |
 | `PATCH` | `/api/admin/payments/{id}/status` | Update payment status (`PAID`, `PENDING`, `FAILED`) |
-
-## Using MySQL or PostgreSQL
-1. Uncomment the MySQL or PostgreSQL dependency in `pom.xml`.
-2. Set environment variables (or update `src/main/resources/application.properties`):
-   - `DB_URL` (e.g. `jdbc:mysql://localhost:3306/smartlocker`)
-   - `DB_DRIVER` (e.g. `com.mysql.cj.jdbc.Driver`)
-   - `DB_USERNAME`
-   - `DB_PASSWORD`
-3. For production deployments, set `APP_JWT_SECRET` to a random string of at least 32 characters and disable the H2 console (`spring.h2.console.enabled=false`).
-
-## Quick `curl` Test
-```bash
-# Login as demo user
-curl -X POST http://localhost:8080/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"aarav.sharma@campus.edu","password":"User@123"}'
-
-# Browse available Medium lockers
-curl "http://localhost:8080/api/lockers?status=AVAILABLE&size=MEDIUM"
-```
-
-## Notes
-- This backend is provided as a standalone Maven project under `/java-backend` because the AI Studio live preview container runs Node.js and does not include a JDK/Maven runtime.
-- Remember to keep existing TypeScript/React frontend files separate or point the frontend's API base URL to `http://localhost:8080/api` when running both locally.

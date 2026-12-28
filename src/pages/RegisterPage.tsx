@@ -9,7 +9,7 @@ interface RegisterPageProps {
 }
 
 export function RegisterPage({ onBackLanding, onGoLogin }: RegisterPageProps) {
-  const { register } = useAppStore();
+  const { register, isLoading } = useAppStore();
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -19,7 +19,7 @@ export function RegisterPage({ onBackLanding, onGoLogin }: RegisterPageProps) {
   });
   const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (form.name.trim().length < 2) {
       setError('Please enter your full name (at least 2 characters).');
@@ -42,7 +42,7 @@ export function RegisterPage({ onBackLanding, onGoLogin }: RegisterPageProps) {
       return;
     }
 
-    const res = register({
+    const res = await register({
       name: form.name,
       email: form.email,
       phone: form.phone,
@@ -163,9 +163,10 @@ export function RegisterPage({ onBackLanding, onGoLogin }: RegisterPageProps) {
 
             <button
               type="submit"
-              className="w-full py-2.5 px-4 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition-colors"
+              disabled={isLoading}
+              className="w-full py-2.5 px-4 bg-[#2563EB] hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors"
             >
-              Register
+              {isLoading ? 'Creating Account...' : 'Register'}
             </button>
           </form>
 

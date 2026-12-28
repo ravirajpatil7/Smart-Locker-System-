@@ -25,7 +25,7 @@ export function MaintenancePage() {
     statusFilter === 'All' ? true : m.status === statusFilter
   );
 
-  const handleReportSubmit = (e: React.FormEvent) => {
+  const handleReportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!lockerId) {
       setFormError('Select a locker to report.');
@@ -35,7 +35,7 @@ export function MaintenancePage() {
       setFormError('Describe the hardware or lock fault (min. 5 characters).');
       return;
     }
-    const res = reportMaintenance({ lockerId, issueDescription, startDate });
+    const res = await reportMaintenance({ lockerId, issueDescription, startDate });
     if (!res.ok) {
       setFormError(res.message);
     } else {

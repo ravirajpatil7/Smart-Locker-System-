@@ -249,8 +249,8 @@ export function RentalManagementPage() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  const res = renewBooking(
+                onClick={async () => {
+                  const res = await renewBooking(
                     renewTarget.rental_id,
                     extraDays,
                     'Campus Card' as PaymentMethod

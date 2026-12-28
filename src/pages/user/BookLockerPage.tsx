@@ -57,7 +57,7 @@ export function BookLockerPage({
     );
   }, [db.locker_rentals, lockerId, startDate, endDate, durationDays]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!lockerId) {
       setError('Please select an available locker.');
@@ -80,20 +80,18 @@ export function BookLockerPage({
 
     setError('');
     setSubmitting(true);
-    setTimeout(() => {
-      const res = submitBooking({
-        lockerId,
-        startDate,
-        endDate,
-        paymentMethod,
-      });
-      setSubmitting(false);
-      if (!res.ok) {
-        setError(res.message);
-      } else {
-        onBookedSuccess();
-      }
-    }, 250);
+    const res = await submitBooking({
+      lockerId,
+      startDate,
+      endDate,
+      paymentMethod,
+    });
+    setSubmitting(false);
+    if (!res.ok) {
+      setError(res.message);
+    } else {
+      onBookedSuccess();
+    }
   };
 
   if (availableLockers.length === 0) {

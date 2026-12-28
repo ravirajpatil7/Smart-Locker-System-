@@ -11,7 +11,7 @@ export function UserProfilePage() {
 
   if (!currentUser) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (name.trim().length < 2) {
       setError('Full name must be at least 2 characters.');
@@ -22,7 +22,10 @@ export function UserProfilePage() {
       return;
     }
     setError('');
-    updateProfile({ name, phone });
+    const res = await updateProfile({ name, phone });
+    if (!res.ok) {
+      setError(res.message);
+    }
   };
 
   return (

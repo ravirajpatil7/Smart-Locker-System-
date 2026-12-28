@@ -35,9 +35,9 @@ export function MyBookingsPage() {
     ? db.lockers.find((l) => l.locker_id === renewTarget.locker_id)
     : null;
 
-  const handleConfirmRenew = () => {
+  const handleConfirmRenew = async () => {
     if (!renewTarget) return;
-    const res = renewBooking(renewTarget.rental_id, extraDays, paymentMethod);
+    const res = await renewBooking(renewTarget.rental_id, extraDays, paymentMethod);
     if (res.ok) {
       setRenewTarget(null);
     }

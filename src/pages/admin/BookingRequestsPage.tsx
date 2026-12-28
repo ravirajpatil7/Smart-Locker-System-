@@ -11,7 +11,7 @@ import {
 } from '../../utils/dateUtils';
 
 export function BookingRequestsPage() {
-  const { db, approveBooking, rejectBooking, pushToast } = useAppStore();
+  const { db, approveBooking, rejectBooking } = useAppStore();
   const [inspectTarget, setInspectTarget] = useState<LockerRental | null>(null);
   const [rejectTarget, setRejectTarget] = useState<LockerRental | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
@@ -21,20 +21,17 @@ export function BookingRequestsPage() {
     (r) => r.booking_status === 'Pending'
   );
 
-  const handleApprove = (rentalId: string) => {
-    const res = approveBooking(rentalId);
-    if (!res.ok) {
-      pushToast('error', res.message);
-    }
+  const handleApprove = async (rentalId: string) => {
+    await approveBooking(rentalId);
   };
 
-  const handleConfirmReject = () => {
+  const handleConfirmReject = async () => {
     if (!rejectTarget) return;
     if (!rejectionReason.trim()) {
       setRejectError('Please specify a reason for rejecting this request.');
       return;
     }
-    const res = rejectBooking(rejectTarget.rental_id, rejectionReason);
+    const res = await rejectBooking(rejectTarget.rental_id, rejectionReason);
     if (res.ok) {
       setRejectTarget(null);
       setRejectionReason('');

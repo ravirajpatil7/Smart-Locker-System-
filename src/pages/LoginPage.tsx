@@ -10,7 +10,7 @@ interface LoginPageProps {
 }
 
 export function LoginPage({ onBackLanding, onGoRegister }: LoginPageProps) {
-  const { login, pushToast } = useAppStore();
+  const { login, pushToast, isLoading } = useAppStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
@@ -19,13 +19,13 @@ export function LoginPage({ onBackLanding, onGoRegister }: LoginPageProps) {
   const [forgotOpen, setForgotOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password) {
       setError('Please enter both your email address and password.');
       return;
     }
-    const res = login(email, password, remember);
+    const res = await login(email, password, remember);
     if (!res.ok) {
       setError(res.message);
     } else {
@@ -33,12 +33,14 @@ export function LoginPage({ onBackLanding, onGoRegister }: LoginPageProps) {
     }
   };
 
-  const quickLogin = (demoEmail: string, demoPassword: string) => {
+  const quickLogin = async (demoEmail: string, demoPassword: string) => {
     setEmail(demoEmail);
     setPassword(demoPassword);
-    const res = login(demoEmail, demoPassword, true);
+    const res = await login(demoEmail, demoPassword, true);
     if (!res.ok) {
       setError(res.message);
+    } else {
+      setError('');
     }
   };
 
@@ -156,9 +158,10 @@ export function LoginPage({ onBackLanding, onGoRegister }: LoginPageProps) {
 
             <button
               type="submit"
-              className="w-full py-2.5 px-4 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition-colors"
+              disabled={isLoading}
+              className="w-full py-2.5 px-4 bg-[#2563EB] hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors"
             >
-              Login
+              {isLoading ? 'Signing in...' : 'Login'}
             </button>
           </form>
 

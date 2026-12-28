@@ -7,6 +7,7 @@ export function AdminSettingsPage() {
   const {
     db,
     currentUser,
+    dbHealth,
     resetDatabase,
     markAllNotificationsRead,
     markNotificationRead,
@@ -62,20 +63,22 @@ export function AdminSettingsPage() {
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Restore Demonstration Dataset
+              Synchronize Cloud SQL Database
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Resets the database to 100 lockers (60 Available, 30 Occupied, 10
-              Maintenance), 20 users, and 10 pending booking requests.
+              {dbHealth?.connected && dbHealth?.allTablesAccessible
+                ? `Connected to ${dbHealth.database ?? 'smartlocker'} via ${dbHealth.connectionMethod ?? 'Cloud SQL'} (SELECT 1 verified, all 6 tables accessible).`
+                : dbHealth?.message ||
+                  'Checks GET /api/health/db and reloads live records from Google Cloud SQL (MySQL).'}
             </p>
           </div>
           <button
             type="button"
-            onClick={resetDatabase}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg shrink-0"
+            onClick={() => void resetDatabase()}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#2563EB] dark:text-blue-400 border border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Sample Data</span>
+            <span>Sync from Cloud SQL</span>
           </button>
         </div>
       </div>
